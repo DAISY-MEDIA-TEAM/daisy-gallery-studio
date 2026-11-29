@@ -59,7 +59,7 @@ window.DAISY_PRESET = {
       intro: "We are looking for students who want to do research on data and intelligent systems.",
       areas: ["Graph learning", "Network security", "Quantum networks", "Biomedical AI", "IoT", "Generative AI"],
       requirements: ["2nd–4th year students in IT, Information Security or Electronics", "Python and a solid maths background", "At least 10 hours a week"],
-      contact: "datalab.ptit.edu.vn", deadline: "Nov 30, 2026",
+      contact: "forms.gle/HjYtnW7hvzCLb2kz6", deadline: "Nov 30, 2026",
     },
     {
       type: "award", award: "Second Prize", event: "Competition name",

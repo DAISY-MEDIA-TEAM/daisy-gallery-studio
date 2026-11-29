@@ -291,11 +291,13 @@
 .cta .qr{flex:none;width:17em;height:17em;padding:1.2em;background:#fff;border-radius:1.6em;object-fit:contain;position:relative}
 
 /* ---------- deadline reminder: giant countdown on red, close date + apply below ---------- */
-/* .count clips: at line-height .8 the empty descent of a 46em digit would read as overflow in fit() */
+/* number + unit share the card width: --w = their width in em of the number size (countW() in templates.js).
+   clip only vertically: the empty descent at line-height .8 is not overflow, a too-wide word still is (fit() sees it) */
 .tick{flex:1;container-type:inline-size;padding:3em 4em 3.6em}
-.count{display:flex;align-items:flex-end;overflow:hidden;gap:.6em;font-weight:900;letter-spacing:-.05em;line-height:.8}
-.count .n{font-size:min(46em, calc(var(--k) * 66cqw / (var(--len) * .6)));margin-left:-.05em}
-.count .u{font-size:min(11em, calc(var(--k) * 15cqw));text-transform:uppercase;line-height:.86;padding-bottom:.12em}
+.count{display:flex;align-items:flex-end;overflow-y:clip;gap:.03em;font-weight:900;letter-spacing:-.05em;line-height:.8;
+  font-size:min(46em, calc(var(--k) * 94cqw / var(--w)))}
+.count .n{margin-left:-.05em}
+.count .u{font-size:.24em;letter-spacing:.02em;text-transform:uppercase;line-height:.86;padding-bottom:.12em}
 .rcards{flex:none}
 .rdate{flex:1;gap:.4em}
 .rdate .big{font-size:7em}
@@ -303,7 +305,28 @@
 .rapply .qr{flex:none;width:17em;height:17em;object-fit:contain}
 .rapply .lead{overflow-wrap:anywhere}
 .land .pside .rcards{flex:1;flex-direction:column}
-.land .pside .rapply{flex-direction:column;align-items:flex-start;justify-content:flex-end}
+.land .pside .rapply{flex:1.6;flex-direction:column;align-items:flex-start;gap:2em}
+.land .pside .rapply .qr{flex:1 1 0;min-height:10em;width:auto;height:auto;max-width:100%;aspect-ratio:1}
+
+/* ---------- results emailed: "check your mail" on red, send date + sender below (reuses .rcards/.rdate) ---------- */
+/* the word scales with the card width (cqw) and --k, so fit() can still shrink it; clipped vertically: the empty descent at line-height .86 is not overflow */
+.mailc{flex:1;container-type:inline-size;padding:3em 4em 3.6em}
+.mailc .glyph{width:68cqw;height:68cqw;right:-8cqw;top:-10cqw}
+.mailc .word{overflow-y:clip;font-weight:900;text-transform:uppercase;letter-spacing:-.04em;line-height:.86;font-size:min(30em, calc(var(--k) * 24cqw))}
+.msg{flex:none;flex-direction:row;align-items:center;gap:2.6em;padding:3em 3.6em}
+.mav{flex:none;width:10em;height:10em;border-radius:99em;background:var(--paper);display:grid;place-items:center;overflow:hidden}
+.mav img{width:66%;height:66%;object-fit:contain}
+.mbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:.5em}
+.mtop{display:flex;justify-content:space-between;align-items:baseline;gap:1em;font-size:2.6em}
+.mtop b{display:flex;align-items:center;gap:.45em;font-weight:800}
+.mtop span{font-weight:700;color:var(--red)}
+.dot{flex:none;width:.5em;height:.5em;border-radius:99em;background:var(--red)}
+.subj{font-size:4em;font-weight:800;line-height:1.1;letter-spacing:-.02em}
+.msg .small{opacity:.6;overflow-wrap:anywhere}
+.land .msg{margin-top:auto}
+.land.results .h1.big{font-size:10.4em}
+.land.results .subj{font-size:4.6em}
+.land .pside .mailc{flex:1}
 
 /* ---------- award ---------- */
 .award .main{flex:1}

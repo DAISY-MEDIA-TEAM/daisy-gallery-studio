@@ -20,6 +20,7 @@ const T = {
   advisor: 'Advisor', author: 'Author', welcomeP: 'Welcome',
   welcome: n => n > 1 ? `Welcome to our ${n} new members` : 'Welcome to our new member',
   areas: 'Research areas', req: 'Requirements', apply: 'Apply at', deadline: 'Deadline', recruiting: "We're recruiting",
+  results: 'Results out', sent: 'Sent on', check: 'Check your mail', subject: 'Your application result',
   closing: 'Applications closing', closes: 'Applications close', left: 'left',
   units: { days: ['day', 'days'], hours: ['hour', 'hours'], weeks: ['week', 'weeks'] },
   congrats: 'Congratulations', speaker: 'Speaker', seminar: 'Seminar',
@@ -108,6 +109,9 @@ return {
     const path = D(`M${L[0][1].join(' ')}L${L[1][2].join(' ')}L${L[2][0].join(' ')}`);
     return links + path + L.flat().map(([a, b]) => C(a, b, 15) + C(a - 4, b - 4, 6, 'h')).join('');
   },
+  // not a field: the "check your mail" envelope — body shade, lit flap, fold seams cut in the ground, a notification dot
+  mail: () => `<rect x="14" y="50" width="172" height="120" rx="14"/>` + P('M14 64A14 14 0 0 1 28 50H172A14 14 0 0 1 186 64L100 124Z', 'h')
+    + D('M22 162L80 112M178 162L120 112', 'g') + C(170, 50, 22, 'g') + C(170, 50, 15),
 };
 })();
 // Keywords per topic, matched at the start of a word (add \b for a whole word). Order = tie-break: specific fields first.
@@ -160,6 +164,10 @@ const byline = crew => crew.length ? `<p class="byline">${crew.map(x => `<span><
 const chipsOf = crew => `<div class="chips" style="${chipVars(crew.length)}">${crew.map(x =>
   `<span class="chip">${av(x.p)}<span><b>${esc(x.p.name)}</b>${x.adv ? `<i>${T.advisor}</i>` : ''}</span></span>`).join('')}</div>`;
 
+// countdown width in em of the number's size, measured in Be Vietnam Pro 900: "1" .41, other digits .65,
+// unit caps ~.77 per char (own .02em tracking; .count's -.05em would inherit as px of the number size and crush them) at .24 of the number, .03 gap. Lets number + unit share the card width.
+const countW = (n, word) => +([...String(n)].reduce((w, c) => w + (c === '1' ? .41 : .65), 0)
+  + Math.max(word.length, T.left.length) * .77 * .24 + .03).toFixed(3);
 // reminder: [number, unit]; no number typed → whole days from today to the close date
 const countdown = p => {
   const unit = T.units[p.unit] ? p.unit : 'days';
@@ -298,7 +306,7 @@ const TPL = {
 
   // deadline reminder: a giant countdown, close date + apply card (QR)
   remind(p, ctx) {
-    const [n, unit] = countdown(p), d = p.closes ? new Date(p.closes + 'T00:00') : null;
+    const [n, unit] = countdown(p), word = T.units[unit][+n === 1 ? 0 : 1], d = p.closes ? new Date(p.closes + 'T00:00') : null;
     const cards = `<div class="main rcards">
         ${d ? `<div class="card ink rdate end"><p class="small">${T.closes}</p><p class="big">${esc(d.toLocaleDateString(T.locale, { month: 'short', day: 'numeric' }))}</p>
           <p class="small">${esc(join(d.toLocaleDateString(T.locale, { weekday: 'long' }), p.time))}</p></div>` : ''}
@@ -308,9 +316,25 @@ const TPL = {
     return [{ v: 'remind', side: ctx.land ? cards : '', html: `
       ${pills([T.closing], p.term && [esc(p.term), 'red'])}
       <h1 class="h1">${rich(p.headline)}</h1>
-      <div class="card red tick end">${n !== '' ? `<p class="count"><span class="n" style="--len:${String(n).length}">${esc(n)}</span>
-        <span class="u">${esc(T.units[unit][+n === 1 ? 0 : 1])}<br>${T.left}</span></p>` : ''}</div>
+      <div class="card red tick end">${n !== '' ? `<p class="count" style="--w:${countW(n, word)}"><span class="n">${esc(n)}</span>
+        <span class="u">${esc(word)}<br>${T.left}</span></p>` : ''}</div>
       ${ctx.land ? '' : cards}` }];
+  },
+
+  // recruitment results emailed: big "check your mail" card, send date + sender address below
+  results(p, ctx) {
+    const d = p.sent ? new Date(p.sent + 'T00:00') : null, foot = join(esc(p.from), esc(p.note));
+    // the email as it lands in the applicant's inbox: logo avatar, unread dot, sender + date, subject
+    const msg = `<div class="card white msg">
+        <span class="mav"><img src="assets/logo/daisy.svg" alt="" onerror="this.remove()"></span>
+        <div class="mbody"><p class="mtop"><b><i class="dot"></i>DAISY Lab</b>${d ? `<span>${esc(d.toLocaleDateString(T.locale, { month: 'short', day: 'numeric' }))}</span>` : ''}</p>
+          <p class="subj">${esc(join(T.subject, p.term, p.round))}</p>${foot ? `<p class="small">${foot}</p>` : ''}</div>
+      </div>`;
+    const mail = `<div class="card red mailc end">${glyph('mail')}<p class="word">${T.check.split(' ').join('<br>')}</p></div>`;
+    return [{ v: 'results', side: ctx.land ? mail : '', html: `
+      ${pills([T.results], p.round && [esc(p.round)], p.term && [esc(p.term), 'red'])}
+      <h1 class="h1${ctx.land ? ' big' : ''}">${rich(p.headline)}</h1>
+      ${ctx.land ? '' : mail}${msg}` }];
   },
 
   award(p, ctx) {
@@ -446,6 +470,19 @@ const CAPTION = {
         [p.closes && `📅 Hạn chót: ${at(day(p.closes, 'vi-VN', 1))}`, p.contact && `📝 Đăng ký: ${p.contact}`], 'Đừng bỏ lỡ nhé!'),
       en: para(`⏰ ${n ? `Only ${en} left! ` : ''}${plain(p.headline) || 'Applications to DAISY Lab are closing soon'}${p.term ? ` – ${p.term}` : ''}.`,
         [p.closes && `📅 ${T.closes}: ${at(day(p.closes, T.locale, 1))}`, p.contact && `📝 ${T.apply}: ${p.contact}`], "Don't miss it!") };
+  },
+
+  results(p) {
+    const term = p.term ? ` ${p.term}` : '', round = p.round ? ` (${p.round})` : '';
+    return {
+      vi: para(`📬 Kết quả tuyển thành viên DAISY Lab${term}${round} đã được gửi qua email!`,
+        'Các bạn ứng viên vui lòng kiểm tra hộp thư (cả mục Spam / Quảng cáo) nhé.',
+        [p.sent && `📅 Gửi ngày: ${day(p.sent, 'vi-VN', 1)}`, p.from && `✉️ Từ: ${p.from}`, p.contact && `❓ Thắc mắc: ${p.contact}`],
+        'Cảm ơn tất cả các bạn đã quan tâm và ứng tuyển!'),
+      en: para(`📬 The results of DAISY Lab's recruitment${p.term ? ` – ${p.term}` : ''}${round} have been sent by email!`,
+        'Please check your inbox (and the Spam / Promotions folder).',
+        [p.sent && `📅 ${T.sent}: ${day(p.sent, T.locale, 1)}`, p.from && `✉️ From: ${p.from}`, p.contact && `❓ Questions: ${p.contact}`],
+        'Thank you to everyone who applied!') };
   },
 
   award(p) {

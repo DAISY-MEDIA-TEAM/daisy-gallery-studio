@@ -148,7 +148,7 @@ const RATIO_INFO = {
   '16:9': 'Landscape · screens, slides, event covers',
   '3:2': 'Landscape · taller, fits more people',
 };
-const TYPES = { paper: 'Accepted paper', welcome: 'New members', event: 'Seminar / event', recruit: 'Recruitment', remind: 'Deadline reminder', award: 'Award', photo: 'Photos (conference, talk, activity)' };
+const TYPES = { paper: 'Accepted paper', welcome: 'New members', event: 'Seminar / event', recruit: 'Recruitment', remind: 'Deadline reminder', results: 'Results (check your mail)', award: 'Award', photo: 'Photos (conference, talk, activity)' };
 
 // ---------- form schema: [path, kind, label, opts] ----------
 const blankPerson = () => ({ name: '', role: '' });
@@ -203,6 +203,14 @@ const FORMS = {
     ['contact', 'text', 'Application link'],
     ['qr', 'image', 'QR code (scan to apply)'],
     ['note', 'textarea', 'Extra line (caption only)']],
+  results: [
+    ['headline', 'text', 'Headline', { ph: 'Recruitment results are out' }],
+    ['term', 'text', 'Intake', { ph: 'Fall 2026' }],
+    ['round', 'text', 'Round', { ph: 'Interview round' }],
+    ['sent', 'date', 'Emails sent on'],
+    ['from', 'text', 'Sent from (optional)', { ph: 'datalab@ptit.edu.vn' }],
+    ['note', 'text', 'Hint (optional)', { ph: 'Not in your inbox? Check Spam.' }],
+    ['contact', 'text', 'Questions to (caption only)']],
   award: [
     ['award', 'text', 'Award', { ph: 'Second Prize' }],
     ['event', 'text', 'Competition'],
@@ -222,6 +230,8 @@ const BLANK = {
   recruit: () => ({ headline: 'Join DAISY Lab', areas: [], requirements: [] }),
   // prefilled from the latest recruitment post: same intake, link and QR
   remind: () => { const r = S.posts.findLast(p => p.type === 'recruit') || {}; return { headline: 'Last call to join DAISY Lab', term: r.term, contact: r.contact, qr: r.qr }; },
+  results: () => { const r = S.posts.findLast(p => p.type === 'recruit') || {};
+    return { headline: 'Recruitment results are out', term: r.term, sent: new Date().toISOString().slice(0, 10) }; },
   award: () => ({ members: [blankPerson()], advisors: [] }),
   photo: () => ({ photos: [] }),
 };
